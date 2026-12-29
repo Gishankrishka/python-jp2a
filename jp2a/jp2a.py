@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 import argparse
 import html as html_lib
-import importlib.metadata
 import os
 import shutil
 import subprocess
@@ -18,10 +17,7 @@ DEFAULT_CHARS = "...',;:clodxkO0KXNWM"
 CHAR_ASPECT = 0.55
 VIDEO_EXTENSIONS = (".mp4", ".mov", ".avi", ".mkv", ".webm")
 
-try:
-    VERSION = importlib.metadata.version("jp2a")
-except importlib.metadata.PackageNotFoundError:
-    VERSION = "1.4.1"
+VERSION = "1.4.2"
 
 COPYRIGHT = "© 2025 Gishan Krishka (https://t.me/KrishDev)"
 
