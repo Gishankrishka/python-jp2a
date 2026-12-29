@@ -40,10 +40,43 @@ chmod +x install.sh
 ./install.sh
 ```
 
-Useful flags:
-- `./install.sh --no-video` — install image support only (skip `opencv-python`).
-- `./install.sh --skip-system` — skip system package installation.
-- `./install.sh --dry-run` — preview the commands without making changes.
+Useful flags (also work with `curl ... | bash -s -- <flag>`):
+
+```bash
+# Preview every command without making changes
+./install.sh --dry-run
+
+# Install image support only (skip opencv-python)
+./install.sh --no-video
+
+# Skip system package manager installation (if python3/pip/ffmpeg are already installed)
+./install.sh --skip-system
+
+# Show all options
+./install.sh --help
+
+# Pass flags with the curl one-liner
+curl -fsSL https://raw.githubusercontent.com/Gishankrishka/python-jp2a/main/install.sh | bash -s -- --no-video
+```
+
+Custom install paths (optional environment variables):
+
+```bash
+JP2A_INSTALL_DIR=/opt/jp2a JP2A_BIN_DIR=/usr/local/bin ./install.sh
+```
+
+If `jp2a: command not found` after installing, add `~/.local/bin` to your `PATH` (add it to `~/.bashrc` or `~/.zshrc` to make it permanent):
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"
+jp2a --version
+```
+
+To **update**, re-run `./install.sh` (or the `curl` command). To **uninstall**:
+
+```bash
+rm -rf "${JP2A_INSTALL_DIR:-$HOME/.local/share/jp2a}" "${JP2A_BIN_DIR:-$HOME/.local/bin}/jp2a"
+```
 
 ### Step 1: Install Python Package
 
