@@ -23,6 +23,28 @@
 
 ## Installation
 
+### Quick Automatic Install (Linux)
+
+Auto-detect your Linux distro (Ubuntu/Debian, Fedora/RHEL/CentOS, Arch/Manjaro, openSUSE, Alpine, Void, Gentoo), install system dependencies (`python3`, `pip`, `venv`, `git`, `ffmpeg`), and install `jp2a` with video support into an isolated virtual environment (`~/.local/share/jp2a/venv`, symlinked to `~/.local/bin/jp2a`):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Gishankrishka/python-jp2a/main/install.sh | bash
+```
+
+Or run it from a cloned repo:
+
+```bash
+git clone https://github.com/Gishankrishka/python-jp2a.git
+cd python-jp2a
+chmod +x install.sh
+./install.sh
+```
+
+Useful flags:
+- `./install.sh --no-video` — install image support only (skip `opencv-python`).
+- `./install.sh --skip-system` — skip system package installation.
+- `./install.sh --dry-run` — preview the commands without making changes.
+
 ### Step 1: Install Python Package
 
 Install the latest from **GitHub** (image support):
