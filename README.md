@@ -25,16 +25,24 @@
 
 ### Step 1: Install Python Package
 
-Install the latest from **GitHub**:
+Install the latest from **GitHub** (image support):
 
 ```bash
 pip install git+https://github.com/Gishankrishka/python-jp2a.git
 ```
 
+For **video support**, install with the `video` extra:
+
+```bash
+pip install "jp2a[video] @ git+https://github.com/Gishankrishka/python-jp2a.git"
+```
+
 Or install dependencies manually:
 
 ```bash
-pip install opencv-python pillow requests
+pip install pillow requests
+# Optional, for video playback:
+pip install opencv-python
 ```
 
 ### Step 2: Install FFmpeg (Required for Video Audio)
@@ -169,20 +177,26 @@ python -m jp2a image.png --html --width 80
 * `--edges-only`: Show only edges.
 * `--edge-threshold`: Edge detection sensitivity (default: 50.0).
 * `--fill`: Fill background in color mode.
-* `--border` or `-b`: Draw a border around the output.
+* `--border` or `-b`: Draw a border around the output (aligned for plain, ANSI color, high-res, and HTML modes).
 * `--clear`: Clear the terminal before drawing.
+* `--verbose` or `-v`: Print image/output info to `stderr`.
+* `--debug` or `-d`: Print debug details to `stderr`.
 * `--output` or `-o`: Save output to a file.
 * `--version` or `-V`: Show the version.
+
+Errors and status messages are written to `stderr` so `stdout` stays clean for piping, and the CLI exits with status code `1` on errors.
 
 ---
 
 ## Video Playback
 
+* Requires `opencv-python` (`pip install "jp2a[video] @ git+https://github.com/Gishankrishka/python-jp2a.git"` or `pip install opencv-python`).
 * Works with `.mp4`, `.avi`, `.mov`, `.mkv`, `.webm`.
-* **Audio plays automatically** in background while ASCII renders.
-* Press `Ctrl+C` to stop playback.
-* Fullscreen mode automatically adjusts to your terminal size.
-* Audio sync maintains perfect timing with video frames.
+* Supports the same rendering flags as images (`--width`, `--height`, `--size`, `--color`, `--highres`, `--fullscreen`, `--invert`, `--flipx`, `--flipy`, `--edges-only`, `--edge-threshold`, `--fill`, `--border`, `--clear`).
+* **Audio plays automatically** in the background via `ffplay` using a temporary `.wav` file that is cleaned up on exit.
+* Press `Ctrl+C` to stop playback and terminate audio immediately.
+* Fullscreen mode automatically fits your terminal dimensions (including borders and half-block high-res mode).
+* Uses monotonic frame pacing and ANSI screen clearing to keep playback smooth and reduce flicker.
 
 ### Requirements for Video Audio
 
@@ -215,7 +229,7 @@ If FFmpeg is missing, install it using the commands above.
 | Issue | Linux | macOS | Windows |
 |-------|-------|-------|---------|
 | **FFmpeg Installation** | ✅ Easy via APT/DNF | ✅ Easy via Homebrew | ⚠️ Manual or Chocolatey |
-| **Audio Playback** | ✅ Works with ffplay | ✅ Works with afplay | ✅ Works with Media.SoundPlayer |
+| **Audio Playback** | ✅ Works with ffplay | ✅ Works with ffplay | ✅ Works with ffplay |
 | **Video Codec Support** | ✅ Good | ⚠️ May need codec fixes | ✅ Good |
 | **Terminal Colors** | ✅ Full support | ✅ Full support | ⚠️ Older terminals may have issues |
 | **Unicode Support** | ✅ Full support | ✅ Full support | ⚠️ Windows 7/8 may need config |
@@ -309,9 +323,19 @@ MIT License © 2025 Gishan Krishka
 
 ---
 
+## Testing
+
+Run the test suite with:
+
+```bash
+python3 -m pytest test -v
+```
+
+---
+
 ## Contribution
 
-Contributions welcome! Open an issue or pull request on [GitHub](https://github.com/GishanKrishka/python-jp2a).
+Contributions welcome! Open an issue or pull request on [GitHub](https://github.com/Gishankrishka/python-jp2a).
 
 
 ## Stargazers over time
