@@ -187,7 +187,7 @@ class TestAudioExtractionAndPlayback:
 class TestVideoPlayback:
     def test_play_video_unavailable_cv2(self, monkeypatch, capsys):
         monkeypatch.setattr(jp2a_mod, "CV2_AVAILABLE", False)
-        jp2a.play_video_ascii("video.mp4")
+        assert jp2a.play_video_ascii("video.mp4") is False
         assert "opencv-python" in capsys.readouterr().err
 
     def test_play_video_missing_file_and_failed_open(self, monkeypatch, tmp_path, capsys):
@@ -195,13 +195,105 @@ class TestVideoPlayback:
         monkeypatch.setattr(jp2a_mod, "CV2_AVAILABLE", True)
         monkeypatch.setattr(jp2a_mod, "cv2", fake_cv2)
 
-        jp2a.play_video_ascii(str(tmp_path / "missing.mp4"))
+        assert jp2a.play_video_ascii(str(tmp_path / "missing.mp4")) is False
         assert "Video file not found" in capsys.readouterr().err
 
         dummy = tmp_path / "bad.mp4"
         dummy.write_bytes(b"not a video")
-        jp2a.play_video_ascii(str(dummy))
-        assert "Cannot open video" in capsys.readouterr().err
+        assert jp2a.play_video_ascii(str(dummy)) is False
+        err = capsys.readouterr().err
+        assert "Cannot open video" in err
+
+    def test_describe_video_open_failure_reasons(self):
+        with (
+            patch("jp2a.jp2a.shutil.which", return_value="/usr/bin/ffprobe"),
+            patch(
+                "jp2a.jp2a.subprocess.run",
+                return_value=MagicMock(returncode=0, stdout="audio\n"),
+            ),
+        ):
+            assert (
+                jp2a_mod._describe_video_open_failure("audio_only.mp4")
+                == "no video stream found — audio-only file"
+            )
+
+        with (
+            patch("jp2a.jp2a.shutil.which", return_value="/usr/bin/ffprobe"),
+            patch(
+                "jp2a.jp2a.subprocess.run",
+                return_value=MagicMock(returncode=0, stdout=""),
+            ),
+        ):
+            assert (
+                jp2a_mod._describe_video_open_failure("empty.mp4")
+                == "no video stream found"
+            )
+
+        with (
+            patch("jp2a.jp2a.shutil.which", return_value="/usr/bin/ffprobe"),
+            patch(
+                "jp2a.jp2a.subprocess.run",
+                return_value=MagicMock(returncode=1, stdout=""),
+            ),
+        ):
+            assert (
+                jp2a_mod._describe_video_open_failure("corrupt.mp4")
+                == "unsupported codec or corrupted file"
+            )
+
+        with patch("jp2a.jp2a.shutil.which", return_value=None):
+            assert jp2a_mod._describe_video_open_failure("any.mp4") is None
+
+        with (
+            patch("jp2a.jp2a.shutil.which", return_value="/usr/bin/ffprobe"),
+            patch(
+                "jp2a.jp2a.subprocess.run",
+                side_effect=subprocess.TimeoutExpired("ffprobe", 10),
+            ),
+        ):
+            assert jp2a_mod._describe_video_open_failure("slow.mp4") is None
+
+    @pytest.mark.skipif(
+        shutil.which("ffmpeg") is None or shutil.which("ffprobe") is None,
+        reason="ffmpeg/ffprobe not installed",
+    )
+    def test_play_video_reports_audio_only_mp4_with_real_ffprobe(
+        self, monkeypatch, tmp_path, capsys
+    ):
+        audio_mp4 = tmp_path / "audio_only.mp4"
+        res = subprocess.run(
+            [
+                "ffmpeg",
+                "-y",
+                "-f",
+                "lavfi",
+                "-i",
+                "sine=frequency=440:duration=0.3",
+                "-c:a",
+                "aac",
+                str(audio_mp4),
+                "-loglevel",
+                "error",
+            ],
+            capture_output=True,
+        )
+        assert res.returncode == 0, res.stderr.decode(errors="ignore")
+
+        fake_cv2 = _FakeCV2([], opened=False)
+        monkeypatch.setattr(jp2a_mod, "CV2_AVAILABLE", True)
+        monkeypatch.setattr(jp2a_mod, "cv2", fake_cv2)
+
+        assert jp2a.play_video_ascii(str(audio_mp4)) is False
+        err = capsys.readouterr().err
+        assert "no video stream found — audio-only file" in err
+
+    def test_main_exits_nonzero_when_play_video_fails(self, monkeypatch):
+        monkeypatch.setattr(jp2a_mod, "CV2_AVAILABLE", True)
+        monkeypatch.setattr(jp2a_mod, "play_video_ascii", lambda *_a, **_kw: False)
+        monkeypatch.setattr(jp2a_mod.sys, "argv", ["jp2a", "broken.mp4"])
+        with pytest.raises(SystemExit) as exc:
+            jp2a.main()
+        assert exc.value.code == 1
 
     def test_play_video_renders_frames_and_cleans_up_audio(
         self, monkeypatch, tmp_path, capsys

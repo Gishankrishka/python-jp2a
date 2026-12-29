@@ -366,6 +366,40 @@ def play_audio_background(audio_path):
 
 
 # ------------------- VIDEO ASCII -------------------
+def _describe_video_open_failure(video_path):
+    """Return a human-readable reason why a video file could not be opened."""
+    if not shutil.which("ffprobe"):
+        return None
+    try:
+        res = subprocess.run(
+            [
+                "ffprobe",
+                "-v",
+                "error",
+                "-show_entries",
+                "stream=codec_type",
+                "-of",
+                "csv=p=0",
+                video_path,
+            ],
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+
+    if res.returncode != 0:
+        return "unsupported codec or corrupted file"
+
+    stream_types = {line.strip() for line in res.stdout.splitlines() if line.strip()}
+    if "video" not in stream_types:
+        if "audio" in stream_types:
+            return "no video stream found — audio-only file"
+        return "no video stream found"
+    return None
+
+
 def play_video_ascii(
     video_path,
     color=False,
@@ -388,7 +422,7 @@ def play_video_ascii(
             "Error: Video support requires opencv-python (pip install 'jp2a[video]').",
             file=sys.stderr,
         )
-        return
+        return False
 
     cap = None
     audio_proc = None
@@ -396,12 +430,16 @@ def play_video_ascii(
     try:
         if not os.path.exists(video_path):
             print(f"Video file not found: {video_path}", file=sys.stderr)
-            return
+            return False
 
         cap = cv2.VideoCapture(video_path)
         if not cap.isOpened():
-            print(f"Cannot open video: {video_path}", file=sys.stderr)
-            return
+            reason = _describe_video_open_failure(video_path)
+            if reason:
+                print(f"Cannot open video: {video_path} ({reason})", file=sys.stderr)
+            else:
+                print(f"Cannot open video: {video_path}", file=sys.stderr)
+            return False
 
         fps = cap.get(cv2.CAP_PROP_FPS) or 25.0
         frame_count = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
@@ -498,7 +536,7 @@ def play_video_ascii(
             else:
                 while sleep_time < -frame_delay:
                     if not cap.grab():
-                        return
+                        return True
                     frame_num += 1
                     target_time = start_time + frame_num * frame_delay
                     sleep_time = target_time - time.monotonic()
@@ -519,6 +557,7 @@ def play_video_ascii(
                 os.remove(audio_path)
             except OSError:
                 pass
+    return True
 
 
 # ------------------- MAIN -------------------
@@ -598,7 +637,7 @@ def main():
             except ValueError as e:
                 print(f"Error: {e}", file=sys.stderr)
                 sys.exit(1)
-        play_video_ascii(
+        ok = play_video_ascii(
             args.image,
             color=args.color,
             charset=args.charset,
@@ -615,6 +654,8 @@ def main():
             width=video_width,
             height=video_height,
         )
+        if not ok:
+            sys.exit(1)
         return
 
     img = load_image(args.image)
