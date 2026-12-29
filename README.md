@@ -390,7 +390,9 @@ python3 -m pytest test -v
 
 ## Contribution
 
-Contributions welcome! Open an issue or pull request on [GitHub](https://github.com/Gishankrishka/python-jp2a).
+Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md) before opening an issue or pull request on [GitHub](https://github.com/Gishankrishka/python-jp2a).
+
+For security issues, please follow [SECURITY.md](SECURITY.md).
 
 
 ## Stargazers over time

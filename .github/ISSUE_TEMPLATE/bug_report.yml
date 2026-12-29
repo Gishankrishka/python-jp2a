@@ -1,0 +1,56 @@
+name: Bug Report
+description: Report a bug or unexpected behavior in python-jp2a.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Please fill in the details below so we can reproduce and fix it quickly.
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the bug
+      description: A clear and concise description of what went wrong.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Command / Steps to reproduce
+      description: Exact command, Python snippet, or steps that trigger the issue.
+      placeholder: |
+        jp2a image.png --width 80 --color --border
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error output / logs
+      description: Paste any error messages or output from running with `--debug`.
+      render: shell
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS / Linux distro, Python version, jp2a version (`jp2a --version`), and install method (`install.sh`, `pip`, or binary).
+      placeholder: Ubuntu 24.04 / Python 3.12 / jp2a 1.4.2 / install.sh
+    validations:
+      required: true
+  - type: dropdown
+    id: ffmpeg
+    attributes:
+      label: Is FFmpeg installed?
+      options:
+        - "Yes"
+        - "No"
+        - "Not sure / not applicable"
+    validations:
+      required: true
