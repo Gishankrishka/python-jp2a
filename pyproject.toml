@@ -1,3 +1,7 @@
+[build-system]
+requires = ["setuptools>=77.0"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "jp2a"
 version = "1.4.1"
@@ -7,12 +11,18 @@ requires-python = ">=3.9"
 authors = [
   {name = "Gishan Krishka", email = "vgishan2006@gmail.com"}
 ]
-license = {text = "MIT"}
-dependencies = ["Pillow>=10.0.0", "requests>=2.31.0", "opencv-python; extra == 'video'"]
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["Pillow>=10.0.0", "requests>=2.31.0"]
 
 [project.optional-dependencies]
 video = ["opencv-python"]
 
+[project.scripts]
+jp2a = "jp2a.jp2a:main"
 
 [project.urls]
-Homepage = "github.com/Gishankrishka/python-jp2a"
+Homepage = "https://github.com/Gishankrishka/python-jp2a"
+
+[tool.setuptools.packages.find]
+include = ["jp2a*"]
